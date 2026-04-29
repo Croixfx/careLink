@@ -1,0 +1,23 @@
+# dependencies
+node_modules
+
+# environment variables
+.env
+.env.local
+.env.*.local
+
+# build output
+dist
+
+# editor
+.vscode
+.idea
+*.swp
+*.swo
+
+# secrets
+Claude_API_Key.txt
+
+# OS
+.DS_Store
+Thumbs.db
