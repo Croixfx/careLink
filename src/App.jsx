@@ -4,6 +4,7 @@ import { AuthProvider } from './context/AuthContext'
 import { LangProvider } from './context/LangContext'
 import Navbar from './components/Navbar'
 import ProtectedRoute from './components/ProtectedRoute'
+import FloatingChat from './components/FloatingChat'
 import Landing from './pages/Landing'
 import Register from './pages/Register'
 import Login from './pages/Login'
@@ -21,6 +22,7 @@ export default function App() {
       <AuthProvider>
         <LangProvider>
           <Navbar />
+          <FloatingChat />
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/register" element={<Register />} />

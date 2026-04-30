@@ -1,7 +1,7 @@
 # Care Link
 
 AI-powered mental health support platform for Rwandan youth with disabilities.
-Built for Imbuto Foundation iAccelerator Phase 7.
+CareLink — Your Mental Wellness Companion.
 
 ---
 

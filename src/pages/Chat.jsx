@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useLang } from '../context/LangContext'
 import { Send, Mic, MicOff, Bot, Volume2 } from 'lucide-react'
 
-const API_ENABLED = !!import.meta.env.VITE_CLAUDE_API_KEY
+const API_KEY = import.meta.env.VITE_CLAUDE_API_KEY || ''
 
 function buildSystemPrompt(user) {
   const disability = user?.disability || 'a disability'
@@ -25,8 +25,7 @@ Remember: ${name} deserves to feel heard, seen, and supported. You are with them
 }
 
 async function callClaude(messages, systemPrompt) {
-  if (!API_ENABLED) {
-    // Demo mode — returns a realistic sample response
+  if (!API_KEY) {
     await new Promise(r => setTimeout(r, 1200))
     const demos = [
       "I hear you, and I'm really glad you reached out. What you're feeling makes complete sense. Can you tell me a little more about what's been going on today?",
@@ -37,9 +36,14 @@ async function callClaude(messages, systemPrompt) {
     return demos[Math.floor(Math.random() * demos.length)]
   }
 
-  const res = await fetch('/api/claude', {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': API_KEY,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
     body: JSON.stringify({
       model: 'claude-sonnet-4-20250514',
       max_tokens: 400,
@@ -47,22 +51,27 @@ async function callClaude(messages, systemPrompt) {
       messages: messages.map(m => ({ role: m.role, content: m.content }))
     })
   })
-  if (!res.ok) {
-    const err = await res.text()
-    throw new Error(err)
-  }
   const data = await res.json()
   return data.content?.[0]?.text || 'I am here with you. Could you tell me more about what you are going through?'
 }
 
 const STICKERS = ['😊','😔','😰','💪','🙏','❤️','😢','✨','🌱','🤗']
 
+const CHAT_STORAGE_KEY = 'cl_chat_messages'
+
+function loadMessages(fallback) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CHAT_STORAGE_KEY))
+    if (saved?.length) return saved.map(m => ({ ...m, time: new Date(m.time) }))
+  } catch {}
+  return fallback
+}
+
 export default function Chat() {
   const { user } = useAuth()
   const { t } = useLang()
-  const [messages, setMessages] = useState([
-    { role: 'assistant', content: t('chat_greeting'), time: new Date() }
-  ])
+  const defaultMsg = [{ role: 'assistant', content: t('chat_greeting'), time: new Date() }]
+  const [messages, setMessages] = useState(() => loadMessages(defaultMsg))
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [listening, setListening] = useState(false)
@@ -70,6 +79,10 @@ export default function Chat() {
   const bottomRef = useRef(null)
   const recognitionRef = useRef(null)
   const systemPrompt = buildSystemPrompt(user)
+
+  useEffect(() => {
+    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages))
+  }, [messages])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -139,7 +152,7 @@ export default function Chat() {
         </div>
       </div>
 
-      {!API_ENABLED && (
+      {!API_KEY && (
         <div className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs text-amber-700">
           Demo mode — add VITE_CLAUDE_API_KEY to .env for live AI responses
         </div>

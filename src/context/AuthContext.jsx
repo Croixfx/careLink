@@ -29,6 +29,8 @@ export function AuthProvider({ children }) {
 
   const logout = () => {
     localStorage.removeItem('cl_user')
+    localStorage.removeItem('cl_chat_messages')
+    localStorage.removeItem('cl_float_chat_messages')
     setUser(null)
   }
 

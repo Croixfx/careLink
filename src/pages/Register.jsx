@@ -71,11 +71,11 @@ export default function Register() {
             </div>
           </div>
 
-          <form onSubmit={submit} className="space-y-4">
+          <form onSubmit={submit} autoComplete="off" className="space-y-4">
             {/* Name */}
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">{t('name')} *</label>
-              <input value={form.name} onChange={e => set('name', e.target.value)}
+              <input value={form.name} onChange={e => set('name', e.target.value)} autoComplete="off"
                 className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-400 focus:ring-2 focus:ring-brand-100 outline-none transition-all text-slate-900 text-sm"
                 placeholder="e.g. Uwimana Marie" />
             </div>
@@ -83,7 +83,7 @@ export default function Register() {
             {/* Email */}
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">{t('email')} *</label>
-              <input type="email" value={form.email} onChange={e => set('email', e.target.value)}
+              <input type="email" value={form.email} onChange={e => set('email', e.target.value)} autoComplete="off"
                 className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-400 focus:ring-2 focus:ring-brand-100 outline-none transition-all text-slate-900 text-sm"
                 placeholder="you@example.com" />
             </div>
@@ -92,7 +92,7 @@ export default function Register() {
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">{t('password')} *</label>
               <div className="relative">
-                <input type={showPass ? 'text' : 'password'} value={form.password} onChange={e => set('password', e.target.value)}
+                <input type={showPass ? 'text' : 'password'} value={form.password} onChange={e => set('password', e.target.value)} autoComplete="new-password"
                   className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-400 focus:ring-2 focus:ring-brand-100 outline-none transition-all text-slate-900 text-sm pr-11"
                   placeholder="Min. 6 characters" />
                 <button type="button" onClick={() => setShowPass(!showPass)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
